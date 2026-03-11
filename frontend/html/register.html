@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng ký — BookStore</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    body {
+      background: linear-gradient(135deg, #122540 0%, #1e3a5f 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="toast-container" id="toastContainer"></div>
+  <div class="container py-5">
+    <div class="auth-card" style="max-width:540px">
+      <div class="auth-head">
+        <a href="index.html" class="text-white text-decoration-none">
+          <div style="font-size:2.5rem">📚</div>
+          <h2>BookStore</h2>
+        </a>
+        <p>Tạo tài khoản mới — hoàn toàn miễn phí</p>
+      </div>
+      <div class="auth-body">
+        <div id="errAlert" class="alert alert-danger d-none py-2"></div>
+        <div id="okMsg" class="alert alert-success d-none py-2"></div>
+
+        <form id="regForm" onsubmit="doRegister(event)" novalidate>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Họ và tên <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-id-card"></i></span>
+                <input type="text" class="form-control" id="full_name" placeholder="Nguyễn Văn A" required>
+              </div>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Tên đăng nhập <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-user"></i></span>
+                <input type="text" class="form-control" id="username" placeholder="nguyenvana" required>
+              </div>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Email <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                <input type="email" class="form-control" id="email" placeholder="email@example.com" required>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Số điện thoại</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                <input type="tel" class="form-control" id="phone" placeholder="0901234567">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Địa chỉ</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-map-marker-alt"></i></span>
+                <input type="text" class="form-control" id="address" placeholder="TP. Hồ Chí Minh">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Mật khẩu <span class="text-danger">*</span></label>
+              <input type="password" class="form-control" id="password" placeholder="Tối thiểu 8 ký tự" minlength="8"
+                required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Xác nhận mật khẩu <span class="text-danger">*</span></label>
+              <input type="password" class="form-control" id="password2" placeholder="Nhập lại mật khẩu" required>
+            </div>
+          </div>
+
+          <div class="form-check mt-3 mb-3">
+            <input class="form-check-input" type="checkbox" id="agreed" required>
+            <label class="form-check-label" for="agreed">Tôi đồng ý với <a href="#">điều khoản sử dụng</a></label>
+          </div>
+
+          <button type="submit" class="btn-primary-custom" id="regBtn">
+            <i class="fas fa-user-plus me-2"></i>Tạo tài khoản
+          </button>
+        </form>
+
+        <p class="text-center text-muted mt-3 mb-0">
+          Đã có tài khoản? <a href="login.html" class="fw-bold">Đăng nhập</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script>
+    if (auth.isLoggedIn()) location.href = 'index.html';
+
+    async function doRegister(e) {
+      e.preventDefault();
+      const err = document.getElementById('errAlert');
+      const ok = document.getElementById('okMsg');
+      const btn = document.getElementById('regBtn');
+      err.classList.add('d-none');
+      ok.classList.add('d-none');
+
+      const pwd = document.getElementById('password').value;
+      const pwd2 = document.getElementById('password2').value;
+      if (pwd !== pwd2) {
+        err.textContent = 'Mật khẩu xác nhận không khớp';
+        err.classList.remove('d-none');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Đang tạo tài khoản...';
+
+      try {
+        const r = await api.registerCustomer({
+          username: document.getElementById('username').value.trim(),
+          email: document.getElementById('email').value.trim(),
+          full_name: document.getElementById('full_name').value.trim(),
+          phone: document.getElementById('phone').value.trim(),
+          address: document.getElementById('address').value.trim(),
+          password: pwd,
+        });
+        auth.setCustomer(r.token, r.customer);
+        ok.innerHTML = `<i class="fas fa-check-circle me-2"></i><strong>Đăng ký thành công!</strong>
+        Giỏ hàng đã được tạo tự động. Chào mừng <strong>${r.customer.full_name}</strong>!`;
+        ok.classList.remove('d-none');
+        showToast('Đăng ký thành công!', 'success');
+        setTimeout(() => location.href = 'index.html', 2000);
+      } catch (ex) {
+        const d = ex.data || {};
+        const msgs = Object.values(d).flat().join(' — ') || 'Đăng ký thất bại';
+        err.textContent = msgs;
+        err.classList.remove('d-none');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-user-plus me-2"></i>Tạo tài khoản';
+      }
+    }
+  </script>
+</body>
+
+</html>

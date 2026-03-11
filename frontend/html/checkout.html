@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thanh toán — BookStore</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+  <div id="navbar-placeholder"></div>
+  <div class="toast-container" id="toastContainer"></div>
+
+  <main class="py-5" style="flex:1">
+    <div class="container">
+      <div class="d-flex align-items-center mb-4 gap-3">
+        <a href="cart.html" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Giỏ hàng</a>
+        <h2 class="section-title mb-0"><i class="fas fa-credit-card me-2"></i>Thanh toán</h2>
+      </div>
+
+      <div id="loadingDiv" class="empty-state"><i class="fas fa-spinner fa-spin"></i>
+        <p>Đang tải...</p>
+      </div>
+
+      <div id="checkoutMain" class="d-none">
+        <div class="row g-4">
+          <!-- Left col -->
+          <div class="col-lg-7">
+
+            <!-- Shipping address -->
+            <div class="checkout-section">
+              <h5><i class="fas fa-map-marker-alt me-2 text-danger"></i>Địa chỉ giao hàng</h5>
+              <div class="row g-3">
+                <div class="col-12">
+                  <label class="form-label">Họ tên người nhận <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" id="recipName" placeholder="Nguyễn Văn A" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Số điện thoại <span class="text-danger">*</span></label>
+                  <input type="tel" class="form-control" id="recipPhone" placeholder="0901234567" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Tỉnh/Thành phố</label>
+                  <input type="text" class="form-control" id="recipCity" placeholder="TP. Hồ Chí Minh">
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Địa chỉ cụ thể <span class="text-danger">*</span></label>
+                  <textarea class="form-control" id="recipAddr" rows="2"
+                    placeholder="Số nhà, tên đường, phường, quận..." required></textarea>
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Ghi chú đơn hàng</label>
+                  <input type="text" class="form-control" id="orderNote"
+                    placeholder="Giao giờ hành chính, gọi trước khi giao...">
+                </div>
+              </div>
+            </div>
+
+            <!-- Shipping methods -->
+            <div class="checkout-section">
+              <h5><i class="fas fa-truck me-2 text-primary"></i>Phương thức vận chuyển</h5>
+              <div id="shipMethods">
+                <div class="text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Đang tải...</div>
+              </div>
+            </div>
+
+            <!-- Payment methods -->
+            <div class="checkout-section">
+              <h5><i class="fas fa-wallet me-2 text-success"></i>Phương thức thanh toán</h5>
+              <div id="payMethods">
+                <div class="text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Đang tải...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right col: summary -->
+          <div class="col-lg-5">
+            <div class="summary-box">
+              <h5 class="fw-bold mb-3"><i class="fas fa-receipt me-2"></i>Đơn hàng của bạn</h5>
+              <div id="cartSummaryItems" class="mb-3"></div>
+              <hr>
+              <div class="summary-row"><span>Tạm tính</span><span id="sumSub">—</span></div>
+              <div class="summary-row"><span>Vận chuyển</span><span id="sumShip">—</span></div>
+              <div class="summary-row total"><span>Tổng thanh toán</span><span id="sumTotal">—</span></div>
+              <button class="btn-primary-custom mt-4" id="placeBtn" onclick="placeOrder()">
+                <i class="fas fa-check-circle me-2"></i>Đặt hàng ngay
+              </button>
+              <p class="text-center text-muted small mt-2">
+                <i class="fas fa-shield-alt me-1 text-success"></i>Thanh toán an toàn & bảo mật
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Success overlay -->
+      <div id="successDiv" class="d-none text-center py-5">
+        <div style="font-size:5rem">🎉</div>
+        <h2 class="mt-3 text-success fw-bold">Đặt hàng thành công!</h2>
+        <p class="text-muted fs-5">Cảm ơn bạn đã mua hàng tại BookStore</p>
+        <p>Mã đơn hàng: <strong id="newOrderId" class="text-primary fs-5"></strong></p>
+        <div class="d-flex gap-3 justify-content-center mt-4">
+          <a href="orders.html" class="btn btn-primary">Xem đơn hàng</a>
+          <a href="index.html" class="btn btn-outline-secondary">Tiếp tục mua</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 BookStore Microservices</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script>
+    let cart = null, payMethods = [], shipMethods = [];
+    let selPay = null, selShip = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      renderNavbar();
+      if (!auth.requireCustomer()) return;
+
+      // Pre-fill from user profile
+      const user = auth.getUser();
+      if (user) {
+        document.getElementById('recipName').value = user.full_name || '';
+        document.getElementById('recipPhone').value = user.phone || '';
+        document.getElementById('recipAddr').value = user.address || '';
+      }
+
+      await Promise.all([loadCart(), loadPayMethods(), loadShipMethods()]);
+      document.getElementById('loadingDiv').classList.add('d-none');
+      document.getElementById('checkoutMain').classList.remove('d-none');
+    });
+
+    async function loadCart() {
+      const user = auth.getUser();
+      try {
+        cart = await api.getCartByCustomer(user.id);
+        const items = cart.items || [];
+        if (!items.length) { location.href = 'cart.html'; return; }
+
+        const sub = items.reduce((s, i) => s + i.unit_price * i.quantity, 0);
+        document.getElementById('cartSummaryItems').innerHTML = items.map(i =>
+          `<div class="d-flex justify-content-between small mb-1">
+           <span class="text-truncate me-2">${esc(i.book_title)} x${i.quantity}</span>
+           <span class="fw-semibold text-nowrap">${fmtPrice(i.unit_price * i.quantity)}</span>
+         </div>`).join('');
+        document.getElementById('sumSub').textContent = fmtPrice(sub);
+        document.getElementById('sumTotal').textContent = fmtPrice(sub);
+      } catch (e) { showToast('Không thể tải giỏ hàng', 'error'); }
+    }
+
+    async function loadPayMethods() {
+      try {
+        payMethods = await api.listPaymentMethods();
+        document.getElementById('payMethods').innerHTML = payMethods.map(m => `
+        <div class="method-opt" id="pay-${m.id}" onclick="selectPay(${m.id})">
+          <input type="radio" name="pay" value="${m.id}" ${m.is_default ? 'checked' : ''}>
+          <i class="fas fa-${payIcon(m.name)} fa-lg" style="color:var(--primary);width:24px"></i>
+          <div>
+            <div class="fw-semibold">${esc(m.name)}</div>
+            ${m.description ? `<small class="text-muted">${esc(m.description)}</small>` : ''}
+          </div>
+        </div>`).join('');
+        // Select default
+        const def = payMethods.find(m => m.is_default) || payMethods[0];
+        if (def) selectPay(def.id);
+      } catch (e) {
+        document.getElementById('payMethods').innerHTML = '<div class="text-danger">Không thể tải phương thức thanh toán</div>';
+      }
+    }
+
+    async function loadShipMethods() {
+      try {
+        shipMethods = await api.listShippingMethods();
+        document.getElementById('shipMethods').innerHTML = shipMethods.map(m => `
+        <div class="method-opt" id="ship-${m.id}" onclick="selectShip(${m.id}, ${m.price || 0})">
+          <input type="radio" name="ship" value="${m.id}">
+          <i class="fas fa-truck fa-lg" style="color:var(--primary);width:24px"></i>
+          <div class="flex-grow-1">
+            <div class="fw-semibold">${esc(m.name)}</div>
+            ${m.description ? `<small class="text-muted">${esc(m.description)}</small>` : ''}
+          </div>
+          <span class="fw-bold text-nowrap">${Number(m.price || 0) > 0 ? fmtPrice(m.price) : 'Miễn phí'}</span>
+        </div>`).join('');
+        if (shipMethods.length) selectShip(shipMethods[0].id, shipMethods[0].price || 0);
+      } catch (e) {
+        document.getElementById('shipMethods').innerHTML = '<div class="text-danger">Không thể tải phương thức vận chuyển</div>';
+      }
+    }
+
+    function selectPay(id) {
+      selPay = id;
+      document.querySelectorAll('[id^="pay-"]').forEach(el => el.classList.remove('selected'));
+      const el = document.getElementById(`pay-${id}`);
+      if (el) { el.classList.add('selected'); el.querySelector('input').checked = true; }
+    }
+
+    function selectShip(id, price) {
+      selShip = { id, price: Number(price || 0) };
+      document.querySelectorAll('[id^="ship-"]').forEach(el => el.classList.remove('selected'));
+      const el = document.getElementById(`ship-${id}`);
+      if (el) { el.classList.add('selected'); el.querySelector('input').checked = true; }
+      updateTotal();
+    }
+
+    function updateTotal() {
+      const sub = (cart?.items || []).reduce((s, i) => s + i.unit_price * i.quantity, 0);
+      const ship = selShip?.price || 0;
+      document.getElementById('sumShip').textContent = ship > 0 ? fmtPrice(ship) : 'Miễn phí';
+      document.getElementById('sumTotal').textContent = fmtPrice(sub + ship);
+    }
+
+    async function placeOrder() {
+      const recipName = document.getElementById('recipName').value.trim();
+      const recipPhone = document.getElementById('recipPhone').value.trim();
+      const recipAddr = document.getElementById('recipAddr').value.trim();
+
+      if (!recipName || !recipPhone || !recipAddr) {
+        showToast('Vui lòng điền đầy đủ thông tin giao hàng', 'warning'); return;
+      }
+      if (!selPay) { showToast('Vui lòng chọn phương thức thanh toán', 'warning'); return; }
+      if (!selShip) { showToast('Vui lòng chọn phương thức vận chuyển', 'warning'); return; }
+
+      const btn = document.getElementById('placeBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Đang xử lý...';
+
+      const user = auth.getUser();
+      const payload = {
+        customer_id: user.id,
+        cart_id: cart.id,
+        shipping_address: `${recipAddr}, ${document.getElementById('recipCity').value.trim()}`.replace(/^,\s*/, '').replace(/,\s*$/, ''),
+        recipient_name: recipName,
+        recipient_phone: recipPhone,
+        payment_method_id: selPay,
+        shipping_method_id: selShip.id,
+        notes: document.getElementById('orderNote').value.trim(),
+      };
+
+      try {
+        const order = await api.createOrder(payload);
+        // Xóa toàn bộ items trong giỏ hàng sau khi đặt hàng thành công
+        const cartItems = cart.items || [];
+        await Promise.allSettled(
+          cartItems.map(item => api.removeCartItem(cart.id, item.id))
+        );
+        document.getElementById('checkoutMain').classList.add('d-none');
+        document.getElementById('successDiv').classList.remove('d-none');
+        document.getElementById('newOrderId').textContent = '#' + order.id;
+        refreshCartBadge();
+      } catch (e) {
+        showToast(errMsg(e) || 'Đặt hàng thất bại. Vui lòng thử lại.', 'error');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-check-circle me-2"></i>Đặt hàng ngay';
+      }
+    }
+
+    function payIcon(name) {
+      const n = (name || '').toLowerCase();
+      if (n.includes('cod') || n.includes('tiền mặt')) return 'money-bill-wave';
+      if (n.includes('bank') || n.includes('ngân hàng')) return 'university';
+      if (n.includes('momo')) return 'mobile-alt';
+      if (n.includes('visa') || n.includes('card') || n.includes('thẻ')) return 'credit-card';
+      return 'wallet';
+    }
+
+    function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function fmtPrice(p) { return Number(p).toLocaleString('vi-VN') + '₫'; }
+    function errMsg(e) { if (!e || !e.data) return ''; return Object.values(e.data).flat().join(' — '); }
+  </script>
+</body>
+
+</html>

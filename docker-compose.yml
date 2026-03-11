@@ -1,0 +1,199 @@
+version: "3.8"
+
+services:
+  # ─── API Gateway ────────────────────────────────────────────────
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    ports:
+      - "8000:8000"
+    environment:
+      - STAFF_SERVICE_URL=http://staff-service:8001
+      - MANAGER_SERVICE_URL=http://manager-service:8002
+      - CUSTOMER_SERVICE_URL=http://customer-service:8003
+      - CATALOG_SERVICE_URL=http://catalog-service:8004
+      - BOOK_SERVICE_URL=http://book-service:8005
+      - CART_SERVICE_URL=http://cart-service:8006
+      - ORDER_SERVICE_URL=http://order-service:8007
+      - SHIP_SERVICE_URL=http://ship-service:8008
+      - PAY_SERVICE_URL=http://pay-service:8009
+      - COMMENT_RATE_SERVICE_URL=http://comment-rate-service:8010
+      - RECOMMENDER_SERVICE_URL=http://recommender-ai-service:8011
+    depends_on:
+      - staff-service
+      - manager-service
+      - customer-service
+      - catalog-service
+      - book-service
+      - cart-service
+      - order-service
+      - ship-service
+      - pay-service
+      - comment-rate-service
+      - recommender-ai-service
+    networks:
+      - bookstore-network
+
+  # ─── Staff Service ──────────────────────────────────────────────
+  staff-service:
+    build: ./staff-service
+    container_name: staff-service
+    ports:
+      - "8001:8001"
+    volumes:
+      - staff_data:/app/data
+    networks:
+      - bookstore-network
+
+  # ─── Manager Service ────────────────────────────────────────────
+  manager-service:
+    build: ./manager-service
+    container_name: manager-service
+    ports:
+      - "8002:8002"
+    volumes:
+      - manager_data:/app/data
+    networks:
+      - bookstore-network
+
+  # ─── Customer Service ───────────────────────────────────────────
+  customer-service:
+    build: ./customer-service
+    container_name: customer-service
+    ports:
+      - "8003:8003"
+    environment:
+      - CART_SERVICE_URL=http://cart-service:8006
+    volumes:
+      - customer_data:/app/data
+    networks:
+      - bookstore-network
+
+  # ─── Catalog Service ────────────────────────────────────────────
+  catalog-service:
+    build: ./catalog-service
+    container_name: catalog-service
+    ports:
+      - "8004:8004"
+    volumes:
+      - catalog_data:/app/data
+    networks:
+      - bookstore-network
+
+  # ─── Book Service ───────────────────────────────────────────────
+  book-service:
+    build: ./book-service
+    container_name: book-service
+    ports:
+      - "8005:8005"
+    environment:
+      - CATALOG_SERVICE_URL=http://catalog-service:8004
+    volumes:
+      - book_data:/app/data
+    networks:
+      - bookstore-network
+
+  # ─── Cart Service ───────────────────────────────────────────────
+  cart-service:
+    build: ./cart-service
+    container_name: cart-service
+    ports:
+      - "8006:8006"
+    environment:
+      - BOOK_SERVICE_URL=http://book-service:8005
+    volumes:
+      - cart_data:/app/data
+    networks:
+      - bookstore-network
+
+  # ─── Order Service ──────────────────────────────────────────────
+  order-service:
+    build: ./order-service
+    container_name: order-service
+    ports:
+      - "8007:8007"
+    environment:
+      - CART_SERVICE_URL=http://cart-service:8006
+      - BOOK_SERVICE_URL=http://book-service:8005
+      - PAY_SERVICE_URL=http://pay-service:8009
+      - SHIP_SERVICE_URL=http://ship-service:8008
+    volumes:
+      - order_data:/app/data
+    networks:
+      - bookstore-network
+
+  # ─── Ship Service ───────────────────────────────────────────────
+  ship-service:
+    build: ./ship-service
+    container_name: ship-service
+    ports:
+      - "8008:8008"
+    volumes:
+      - ship_data:/app/data
+    networks:
+      - bookstore-network
+
+  # ─── Pay Service ────────────────────────────────────────────────
+  pay-service:
+    build: ./pay-service
+    container_name: pay-service
+    ports:
+      - "8009:8009"
+    volumes:
+      - pay_data:/app/data
+    networks:
+      - bookstore-network
+
+  # ─── Comment-Rate Service ───────────────────────────────────────
+  comment-rate-service:
+    build: ./comment-rate-service
+    container_name: comment-rate-service
+    ports:
+      - "8010:8010"
+    volumes:
+      - comment_rate_data:/app/data
+    networks:
+      - bookstore-network
+
+  # ─── Recommender AI Service ─────────────────────────────────────
+  recommender-ai-service:
+    build: ./recommender-ai-service
+    container_name: recommender-ai-service
+    ports:
+      - "8011:8011"
+    environment:
+      - COMMENT_RATE_SERVICE_URL=http://comment-rate-service:8010
+      - ORDER_SERVICE_URL=http://order-service:8007
+      - BOOK_SERVICE_URL=http://book-service:8005
+    volumes:
+      - recommender_data:/app/data
+    networks:
+      - bookstore-network
+
+  # ─── Frontend ────────────────────────────────────────────────────
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api-gateway
+    networks:
+      - bookstore-network
+
+networks:
+  bookstore-network:
+    driver: bridge
+
+volumes:
+  staff_data:
+  manager_data:
+  customer_data:
+  catalog_data:
+  book_data:
+  cart_data:
+  order_data:
+  ship_data:
+  pay_data:
+  comment_rate_data:
+  recommender_data:

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BookStore — Nhà sách trực tuyến</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+  <!-- Navbar -->
+  <div id="navbar-placeholder"></div>
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <h1>📚 BookStore</h1>
+      <p>Khám phá hàng nghìn đầu sách hay — giao hàng tận nơi toàn quốc</p>
+      <div class="search-wrap">
+        <input type="text" id="searchInput" placeholder="Tìm sách theo tên, tác giả...">
+        <button onclick="doSearch()"><i class="fas fa-search me-1"></i>Tìm</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Category filter -->
+  <section class="py-3 bg-white border-bottom shadow-sm">
+    <div class="container">
+      <div class="d-flex gap-2 overflow-auto pb-1 flex-nowrap" id="catFilter">
+        <button class="category-pill active" data-cid="" onclick="filterCat(this,'')">📖 Tất cả</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Books -->
+  <main class="py-5">
+    <div class="container">
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+          <h2 class="section-title">Danh sách sách</h2>
+          <p class="section-subtitle mb-0" id="bookCount">Đang tải...</p>
+        </div>
+        <div class="d-flex gap-2 align-items-center">
+          <select class="form-select form-select-sm" id="sortSel" onchange="applySort()" style="width:auto">
+            <option value="">Sắp xếp</option>
+            <option value="price_asc">Giá tăng dần</option>
+            <option value="price_desc">Giá giảm dần</option>
+            <option value="title">Tên A-Z</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row g-4" id="booksGrid">
+        <div class="col-12">
+          <div class="empty-state"><i class="fas fa-spinner fa-spin"></i>
+            <p>Đang tải sách...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recommendations (only for logged-in customers) -->
+      <div id="recoSection" class="d-none mt-5">
+        <h3 class="section-title">Gợi ý cho bạn</h3>
+        <p class="section-subtitle">Dựa trên lịch sử mua hàng của bạn</p>
+        <div class="row g-4" id="recoGrid"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 BookStore Microservices &nbsp;|&nbsp; Assignment 05 &nbsp;|&nbsp; Django REST Framework</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script>
+    let allBooks = [], allCats = [], filteredBooks = [];
+    let activeCat = '', activeSearch = '';
+
+    // ── Init ─────────────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', async () => {
+      renderNavbar();
+      document.getElementById('searchInput').addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+      await Promise.all([loadCats(), loadBooks()]);
+      if (auth.isCustomer()) loadRecos();
+    });
+
+    // ── Categories ───────────────────────────────────────────────
+    async function loadCats() {
+      try {
+        allCats = await api.listCategories();
+        const wrap = document.getElementById('catFilter');
+        allCats.forEach(c => {
+          const btn = document.createElement('button');
+          btn.className = 'category-pill';
+          btn.dataset.cid = c.id;
+          btn.textContent = c.name;
+          btn.onclick = () => filterCat(btn, c.id);
+          wrap.appendChild(btn);
+        });
+      } catch (_) { }
+    }
+
+    function filterCat(btn, cid) {
+      document.querySelectorAll('.category-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeCat = cid;
+      loadBooks();
+    }
+
+    // ── Books ─────────────────────────────────────────────────────
+    async function loadBooks() {
+      document.getElementById('booksGrid').innerHTML =
+        '<div class="col-12"><div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Đang tải sách...</p></div></div>';
+      try {
+        let qs = '?';
+        if (activeCat) qs += `category_id=${activeCat}&`;
+        if (activeSearch) qs += `search=${encodeURIComponent(activeSearch)}&`;
+        allBooks = await api.listBooks(qs);
+        filteredBooks = [...allBooks];
+        applySort();
+      } catch (e) {
+        document.getElementById('booksGrid').innerHTML =
+          '<div class="col-12"><div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Không thể kết nối đến server. Hãy chắc chắn hệ thống đang chạy.</p></div></div>';
+      }
+    }
+
+    function doSearch() {
+      activeSearch = document.getElementById('searchInput').value.trim();
+      loadBooks();
+    }
+
+    function applySort() {
+      const v = document.getElementById('sortSel').value;
+      const arr = [...filteredBooks];
+      if (v === 'price_asc') arr.sort((a, b) => a.price - b.price);
+      if (v === 'price_desc') arr.sort((a, b) => b.price - a.price);
+      if (v === 'title') arr.sort((a, b) => a.title.localeCompare(b.title));
+      renderBooks(arr);
+    }
+
+    function renderBooks(books) {
+      const grid = document.getElementById('booksGrid');
+      document.getElementById('bookCount').textContent = `${books.length} đầu sách`;
+      if (!books.length) {
+        grid.innerHTML = '<div class="col-12"><div class="empty-state"><i class="fas fa-book-open"></i><p>Không tìm thấy sách nào</p></div></div>';
+        return;
+      }
+      grid.innerHTML = books.map(b => bookCard(b)).join('');
+    }
+
+    function bookCard(b) {
+      const catName = (allCats.find(c => c.id === b.category_id) || {}).name || 'Sách';
+      const addBtn = b.is_available
+        ? `<button class="btn btn-sm btn-accent" onclick="event.stopPropagation();quickAdd(${b.id},'${esc(b.title)}',${b.price})"><i class="fas fa-cart-plus"></i></button>`
+        : `<span class="badge bg-secondary">Hết hàng</span>`;
+      const cover = b.cover_image
+        ? `<img class="book-card-img" src="${esc(b.cover_image)}" alt="${esc(b.title)}" loading="lazy">`
+        : `<div class="book-no-cover"><i class="fas fa-book"></i></div>`;
+      return `
+      <div class="col-6 col-md-4 col-lg-3">
+        <div class="book-card" onclick="location.href='book-detail.html?id=${b.id}'">
+          ${cover}
+          <div class="book-card-body">
+            <span class="cat-badge">${esc(catName)}</span>
+            <div class="book-title">${esc(b.title)}</div>
+            <div class="book-author"><i class="fas fa-pen-nib fa-xs me-1"></i>${esc(b.author)}</div>
+            <div class="book-price">${fmtPrice(b.price)}</div>
+            <div class="d-flex justify-content-between align-items-center">
+              <small class="text-muted"><i class="fas fa-cubes fa-xs me-1"></i>Còn ${b.stock}</small>
+              ${addBtn}
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    // ── Add to cart ───────────────────────────────────────────────
+    async function quickAdd(bookId, title, price) {
+      if (!auth.isCustomer()) {
+        showToast('Vui lòng đăng nhập để thêm vào giỏ hàng', 'info');
+        setTimeout(() => location.href = 'login.html', 1200);
+        return;
+      }
+      const user = auth.getUser();
+      if (!user.cart_id) { showToast('Không tìm thấy giỏ hàng', 'error'); return; }
+      try {
+        await api.addToCart(user.cart_id, { book_id: bookId, book_title: title, unit_price: price, quantity: 1 });
+        showToast(`Đã thêm "${title}" vào giỏ hàng`, 'success');
+        refreshCartBadge();
+      } catch (e) {
+        showToast(errMsg(e) || 'Không thể thêm vào giỏ hàng', 'error');
+      }
+    }
+
+    // ── Recommendations ───────────────────────────────────────────
+    async function loadRecos() {
+      const user = auth.getUser();
+      if (!user) return;
+      try {
+        const data = await api.getRecommendations(user.id);
+        const books = data.recommendations || data;
+        if (!books || !books.length) return;
+        document.getElementById('recoSection').classList.remove('d-none');
+        document.getElementById('recoGrid').innerHTML = books.slice(0, 4).map(b => bookCard(b)).join('');
+      } catch (_) { }
+    }
+
+    // ── Utils ─────────────────────────────────────────────────────
+    function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function fmtPrice(p) { return Number(p).toLocaleString('vi-VN') + '₫'; }
+    function errMsg(e) { if (!e || !e.data) return ''; return Object.values(e.data).flat().join(' — '); }
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,38 @@
+[
+  {
+    "model": "payment.paymentmethod",
+    "pk": 1,
+    "fields": {
+      "name": "Cash on Delivery",
+      "description": "Thanh toán tiền mặt khi nhận hàng",
+      "is_active": true
+    }
+  },
+  {
+    "model": "payment.paymentmethod",
+    "pk": 2,
+    "fields": {
+      "name": "Bank Transfer",
+      "description": "Chuyển khoản ngân hàng",
+      "is_active": true
+    }
+  },
+  {
+    "model": "payment.paymentmethod",
+    "pk": 3,
+    "fields": {
+      "name": "Credit/Debit Card",
+      "description": "Thẻ tín dụng / thẻ ghi nợ",
+      "is_active": true
+    }
+  },
+  {
+    "model": "payment.paymentmethod",
+    "pk": 4,
+    "fields": {
+      "name": "E-Wallet (MoMo/ZaloPay)",
+      "description": "Ví điện tử MoMo, ZaloPay, VNPay",
+      "is_active": true
+    }
+  }
+]

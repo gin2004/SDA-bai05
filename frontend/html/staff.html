@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quản lý sách — BookStore Staff</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+  <div id="navbar-placeholder"></div>
+  <div class="toast-container" id="toastContainer"></div>
+
+  <main class="py-4" style="flex:1">
+    <div class="container-fluid px-4">
+
+      <!-- Header -->
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h2 class="section-title mb-0"><i class="fas fa-tools me-2"></i>Bảng điều hành</h2>
+          <p class="text-muted mt-1 mb-0" id="staffName"></p>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary btn-sm" onclick="loadData()">
+            <i class="fas fa-sync-alt me-1"></i>Làm mới
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats row -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(30,58,95,.12)"><i class="fas fa-book text-primary"></i></div>
+            <div>
+              <div class="stat-value" id="statBooks">—</div>
+              <div class="stat-label">Tổng sách</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(39,174,96,.12)"><i
+                class="fas fa-check-circle text-success"></i></div>
+            <div>
+              <div class="stat-value" id="statAvail">—</div>
+              <div class="stat-label">Còn hàng</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(243,156,18,.12)"><i class="fas fa-tags text-warning"></i>
+            </div>
+            <div>
+              <div class="stat-value" id="statCats">—</div>
+              <div class="stat-label">Danh mục</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(232,72,85,.12)"><i
+                class="fas fa-exclamation-triangle text-danger"></i></div>
+            <div>
+              <div class="stat-value" id="statLow">—</div>
+              <div class="stat-label">Sắp hết hàng</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category management -->
+      <div class="data-table mb-4">
+        <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
+          <h5 class="fw-bold mb-0"><i class="fas fa-tags me-2"></i>Quản lý danh mục</h5>
+          <button class="btn btn-outline-primary btn-sm" onclick="toggleCatForm()"><i class="fas fa-plus me-1"></i>Thêm
+            danh mục</button>
+        </div>
+        <div class="p-3">
+          <div id="catAddForm" class="d-none mb-3">
+            <div class="row g-2 align-items-end">
+              <div class="col-md-4">
+                <label class="form-label mb-1 small fw-semibold">Tên danh mục <span class="text-danger">*</span></label>
+                <input type="text" class="form-control form-control-sm" id="catName"
+                  placeholder="VD: Văn học, Kỹ năng...">
+              </div>
+              <div class="col-md-5">
+                <label class="form-label mb-1 small fw-semibold">Mô tả</label>
+                <input type="text" class="form-control form-control-sm" id="catDesc"
+                  placeholder="Mô tả ngắn (tuỳ chọn)">
+              </div>
+              <div class="col-md-3 d-flex gap-2">
+                <button class="btn btn-success btn-sm w-100" onclick="addCategory()"><i
+                    class="fas fa-check me-1"></i>Lưu</button>
+                <button class="btn btn-outline-secondary btn-sm" onclick="toggleCatForm()"><i
+                    class="fas fa-times"></i></button>
+              </div>
+            </div>
+            <div id="catErr" class="text-danger small mt-1 d-none"></div>
+          </div>
+          <div id="catList" class="d-flex flex-wrap gap-2">
+            <span class="text-muted small">Đang tải...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Books table -->
+      <div class="data-table">
+        <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
+          <h5 class="fw-bold mb-0"><i class="fas fa-list me-2"></i>Danh sách sách</h5>
+          <div class="d-flex gap-2 align-items-center">
+            <input type="text" class="form-control form-control-sm" id="tableSearch" placeholder="Tìm nhanh..."
+              oninput="filterTable()" style="width:220px">
+            <button class="btn btn-success btn-sm fw-bold" onclick="openModal()">
+              <i class="fas fa-plus me-1"></i>Thêm sách
+            </button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover mb-0" id="bookTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Tên sách</th>
+                <th>Tác giả</th>
+                <th>Danh mục</th>
+                <th>Giá</th>
+                <th>Tồn kho</th>
+                <th>Trạng thái</th>
+                <th class="text-center">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="bookTbody">
+              <tr>
+                <td colspan="8" class="text-center py-4">
+                  <span class="spinner-border spinner-border-sm me-2"></span>Đang tải...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 BookStore Microservices</p>
+    </div>
+  </footer>
+
+  <!-- Modal: Add / Edit Book -->
+  <div class="modal fade" id="bookModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header" style="background:var(--primary-dark);color:#fff">
+          <h5 class="modal-title fw-bold" id="modalTitle">Thêm sách mới</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div id="modalErr" class="alert alert-danger d-none py-2"></div>
+          <form id="bookForm" novalidate>
+            <input type="hidden" id="editId">
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label">Tên sách <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="f_title" required placeholder="Dế Mèn Phiêu Lưu Ký">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Tác giả <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="f_author" required placeholder="Tô Hoài">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Danh mục</label>
+                <select class="form-select" id="f_category">
+                  <option value="">-- Chọn danh mục --</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Giá bán (₫) <span class="text-danger">*</span></label>
+                <input type="number" class="form-control" id="f_price" min="0" required placeholder="85000">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Tồn kho <span class="text-danger">*</span></label>
+                <input type="number" class="form-control" id="f_stock" min="0" required placeholder="100">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">ISBN</label>
+                <input type="text" class="form-control" id="f_isbn" placeholder="978-3-16-148410-0">
+              </div>
+              <div class="col-12">
+                <label class="form-label">URL ảnh bìa</label>
+                <input type="url" class="form-control" id="f_cover" placeholder="https://example.com/cover.jpg">
+              </div>
+              <div class="col-12">
+                <label class="form-label">Mô tả</label>
+                <textarea class="form-control" id="f_desc" rows="3" placeholder="Mô tả ngắn về cuốn sách..."></textarea>
+              </div>
+              <div class="col-12">
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" id="f_available" checked>
+                  <label class="form-check-label fw-semibold" for="f_available">Đang bán</label>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+          <button type="button" class="btn btn-primary fw-bold" id="saveBtn" onclick="saveBook()">
+            <i class="fas fa-save me-1"></i>Lưu
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script>
+    let books = [], cats = [];
+    const modal = new bootstrap.Modal(document.getElementById('bookModal'));
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      renderNavbar();
+      if (!auth.requireStaff()) return;
+      const user = auth.getUser();
+      document.getElementById('staffName').textContent = `Xin chào, ${user?.full_name || user?.username}`;
+      await loadData();
+    });
+
+    async function loadData() {
+      await Promise.all([loadBooks(), loadCats()]);
+    }
+
+    async function loadBooks() {
+      try {
+        books = await api.listBooks();
+        renderTable(books);
+        document.getElementById('statBooks').textContent = books.length;
+        document.getElementById('statAvail').textContent = books.filter(b => b.is_available).length;
+        document.getElementById('statLow').textContent = books.filter(b => b.stock > 0 && b.stock <= 5).length;
+      } catch (e) {
+        document.getElementById('bookTbody').innerHTML =
+          '<tr><td colspan="8" class="text-center text-danger py-4">Không thể tải danh sách sách</td></tr>';
+      }
+    }
+
+    async function loadCats() {
+      try {
+        cats = await api.listCategories();
+        document.getElementById('statCats').textContent = cats.length;
+        // refresh book modal dropdown
+        const sel = document.getElementById('f_category');
+        const prevVal = sel.value;
+        sel.innerHTML = '<option value="">-- Chọn danh mục --</option>';
+        cats.forEach(c => {
+          const o = document.createElement('option');
+          o.value = c.id; o.textContent = c.name;
+          sel.appendChild(o);
+        });
+        sel.value = prevVal;
+        // render category badges
+        renderCatList();
+      } catch (_) { }
+    }
+
+    function renderCatList() {
+      const el = document.getElementById('catList');
+      if (!cats.length) {
+        el.innerHTML = '<span class="text-muted small">Chưa có danh mục nào. Bấm "Thêm danh mục" để tạo mới.</span>';
+        return;
+      }
+      el.innerHTML = cats.map(c => `
+        <span class="badge rounded-pill d-inline-flex align-items-center gap-1" style="background:#e8f0fe;color:#1e3a5f;font-size:.85rem;padding:6px 12px;">
+          <i class="fas fa-tag me-1" style="font-size:.7rem"></i>${esc(c.name)}
+          <button class="btn-close ms-1" style="font-size:.6rem;filter:invert(0.4)" title="Xóa danh mục" onclick="deleteCategory(${c.id},'${esc(c.name)}')"></button>
+        </span>`).join('');
+    }
+
+    function toggleCatForm() {
+      const f = document.getElementById('catAddForm');
+      f.classList.toggle('d-none');
+      if (!f.classList.contains('d-none')) document.getElementById('catName').focus();
+    }
+
+    async function addCategory() {
+      const name = document.getElementById('catName').value.trim();
+      const desc = document.getElementById('catDesc').value.trim();
+      const errEl = document.getElementById('catErr');
+      errEl.classList.add('d-none');
+      if (!name) { errEl.textContent = 'Vui lòng nhập tên danh mục'; errEl.classList.remove('d-none'); return; }
+      try {
+        await api.createCategory({ name, description: desc });
+        document.getElementById('catName').value = '';
+        document.getElementById('catDesc').value = '';
+        document.getElementById('catAddForm').classList.add('d-none');
+        showToast('Đã thêm danh mục: ' + name, 'success');
+        await loadCats();
+      } catch (e) {
+        const d = e.data || {};
+        errEl.textContent = Object.values(d).flat().join(' — ') || 'Lỗi tạo danh mục';
+        errEl.classList.remove('d-none');
+      }
+    }
+
+    async function deleteCategory(id, name) {
+      if (!confirm(`Xóa danh mục "${name}"?`)) return;
+      try {
+        await api.deleteCategory(id, auth.getToken());
+        showToast('Đã xóa danh mục: ' + name, 'success');
+        await loadCats();
+      } catch (e) { showToast('Không thể xóa danh mục (có thể đang được sử dụng)', 'error'); }
+    }
+
+    function renderTable(data) {
+      const tbody = document.getElementById('bookTbody');
+      if (!data.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">Chưa có sách nào</td></tr>';
+        return;
+      }
+      tbody.innerHTML = data.map(b => {
+        const cat = cats.find(c => c.id === b.category_id);
+        const stockClass = b.stock === 0 ? 'text-danger fw-bold' : b.stock <= 5 ? 'text-warning fw-bold' : '';
+        return `
+        <tr>
+          <td class="text-muted small">#${b.id}</td>
+          <td>
+            <div class="fw-semibold">${esc(b.title)}</div>
+            ${b.isbn ? `<small class="text-muted">ISBN: ${esc(b.isbn)}</small>` : ''}
+          </td>
+          <td>${esc(b.author)}</td>
+          <td>${cat ? `<span class="cat-badge">${esc(cat.name)}</span>` : '—'}</td>
+          <td class="fw-bold text-danger">${fmtPrice(b.price)}</td>
+          <td class="${stockClass}">${b.stock}</td>
+          <td>
+            ${b.is_available
+            ? '<span class="badge bg-success">Đang bán</span>'
+            : '<span class="badge bg-secondary">Ngừng bán</span>'}
+          </td>
+          <td class="text-center">
+            <button class="btn btn-sm btn-outline-primary me-1" title="Sửa" onclick="editBook(${b.id})">
+              <i class="fas fa-edit"></i>
+            </button>
+            <button class="btn btn-sm btn-outline-danger" title="Xóa" onclick="deleteBook(${b.id}, '${esc(b.title)}')">
+              <i class="fas fa-trash"></i>
+            </button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function filterTable() {
+      const q = document.getElementById('tableSearch').value.toLowerCase();
+      const filtered = books.filter(b =>
+        b.title.toLowerCase().includes(q) ||
+        b.author.toLowerCase().includes(q) ||
+        (b.isbn || '').toLowerCase().includes(q)
+      );
+      renderTable(filtered);
+    }
+
+    // ── Modal helpers ─────────────────────────────────────────────
+    function openModal(book = null) {
+      document.getElementById('modalTitle').textContent = book ? 'Chỉnh sửa sách' : 'Thêm sách mới';
+      document.getElementById('modalErr').classList.add('d-none');
+      document.getElementById('bookForm').reset();
+      document.getElementById('editId').value = book?.id || '';
+      if (book) {
+        document.getElementById('f_title').value = book.title;
+        document.getElementById('f_author').value = book.author;
+        document.getElementById('f_category').value = book.category_id || '';
+        document.getElementById('f_price').value = book.price;
+        document.getElementById('f_stock').value = book.stock;
+        document.getElementById('f_isbn').value = book.isbn || '';
+        document.getElementById('f_cover').value = book.cover_image || '';
+        document.getElementById('f_desc').value = book.description || '';
+        document.getElementById('f_available').checked = book.is_available;
+      }
+      modal.show();
+    }
+
+    function editBook(id) {
+      const b = books.find(x => x.id === id);
+      if (b) openModal(b);
+    }
+
+    async function saveBook() {
+      const btn = document.getElementById('saveBtn');
+      const err = document.getElementById('modalErr');
+      err.classList.add('d-none');
+
+      const id = document.getElementById('editId').value;
+      const data = {
+        title: document.getElementById('f_title').value.trim(),
+        author: document.getElementById('f_author').value.trim(),
+        category_id: document.getElementById('f_category').value || null,
+        price: Number(document.getElementById('f_price').value),
+        stock: Number(document.getElementById('f_stock').value),
+        isbn: document.getElementById('f_isbn').value.trim() || null,
+        cover_image: document.getElementById('f_cover').value.trim() || '',
+        description: document.getElementById('f_desc').value.trim(),
+        is_available: document.getElementById('f_available').checked,
+      };
+
+      if (!data.title || !data.author) {
+        err.textContent = 'Vui lòng điền tên sách và tác giả';
+        err.classList.remove('d-none');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Đang lưu...';
+
+      const tok = auth.getToken();
+      try {
+        if (id) {
+          await api.updateBook(id, data, tok);
+          showToast('Đã cập nhật sách thành công', 'success');
+        } else {
+          await api.createBook(data, tok);
+          showToast('Đã thêm sách mới thành công', 'success');
+        }
+        modal.hide();
+        await loadBooks();
+      } catch (e) {
+        const d = e.data || {};
+        err.textContent = Object.values(d).flat().join(' — ') || 'Lỗi lưu dữ liệu';
+        err.classList.remove('d-none');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-save me-1"></i>Lưu';
+      }
+    }
+
+    async function deleteBook(id, title) {
+      if (!confirm(`Xóa sách "${title}"?\nHành động này không thể hoàn tác.`)) return;
+      try {
+        await api.deleteBook(id, auth.getToken());
+        showToast('Đã xóa sách thành công', 'success');
+        await loadBooks();
+      } catch (e) { showToast('Không thể xóa sách', 'error'); }
+    }
+
+    function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function fmtPrice(p) { return Number(p).toLocaleString('vi-VN') + '₫'; }
+  </script>
+</body>
+
+</html>

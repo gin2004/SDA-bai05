@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chi tiết sách — BookStore</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+  <div id="navbar-placeholder"></div>
+  <div class="toast-container" id="toastContainer"></div>
+
+  <main class="py-5" style="flex:1">
+    <div class="container">
+
+      <!-- Breadcrumb -->
+      <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="index.html">Trang chủ</a></li>
+          <li class="breadcrumb-item active" id="breadTitle">Chi tiết sách</li>
+        </ol>
+      </nav>
+
+      <!-- Loading -->
+      <div id="loadingDiv" class="empty-state">
+        <i class="fas fa-spinner fa-spin"></i>
+        <p>Đang tải thông tin sách...</p>
+      </div>
+
+      <!-- Book detail -->
+      <div id="bookDetail" class="d-none">
+        <div class="row g-5">
+          <!-- Cover -->
+          <div class="col-md-4 col-lg-3">
+            <div id="coverWrap"></div>
+            <!-- Add to cart -->
+            <div class="mt-3">
+              <div class="mb-3 d-flex align-items-center gap-2">
+                <label class="fw-bold">Số lượng:</label>
+                <button class="qty-btn" onclick="changeQty(-1)">−</button>
+                <input type="number" id="qtyInp" value="1" min="1" class="form-control form-control-sm text-center"
+                  style="width:60px">
+                <button class="qty-btn" onclick="changeQty(1)">+</button>
+              </div>
+              <button id="addCartBtn" class="btn-accent w-100 justify-content-center"
+                style="padding:.75rem;font-size:1rem" onclick="addToCart()">
+                <i class="fas fa-cart-plus me-2"></i>Thêm vào giỏ hàng
+              </button>
+              <div id="stockInfo" class="text-muted small text-center mt-1"></div>
+            </div>
+          </div>
+
+          <!-- Info -->
+          <div class="col-md-8 col-lg-9">
+            <span id="cat" class="cat-badge mb-2"></span>
+            <h1 id="title" style="font-size:1.9rem;font-weight:800" class="mt-1"></h1>
+            <p class="text-muted mb-3"><i class="fas fa-pen-nib me-1"></i>Tác giả: <strong id="author"></strong></p>
+
+            <div class="d-flex align-items-center gap-3 mb-4 flex-wrap">
+              <span id="price" style="font-size:2rem;font-weight:900;color:var(--accent)"></span>
+              <span id="starsWrap"></span>
+            </div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-auto">
+                <div class="p-3 bg-white rounded shadow-sm text-center" style="min-width:90px">
+                  <div id="stock" class="fw-bold fs-5"></div>
+                  <small class="text-muted">Còn kho</small>
+                </div>
+              </div>
+              <div class="col-auto">
+                <div class="p-3 bg-white rounded shadow-sm text-center" style="min-width:90px">
+                  <div id="avgRating" class="fw-bold fs-5"></div>
+                  <small class="text-muted">Đánh giá</small>
+                </div>
+              </div>
+            </div>
+
+            <h5 class="fw-bold mb-2">Mô tả</h5>
+            <p id="desc" class="text-muted mb-0"></p>
+          </div>
+        </div>
+
+        <!-- Reviews -->
+        <div class="mt-5">
+          <h3 class="section-title mb-1">Đánh giá & Nhận xét</h3>
+          <p class="section-subtitle" id="reviewCount">0 nhận xét</p>
+
+          <!-- Write review (customer only) -->
+          <div id="reviewForm" class="bg-white rounded shadow-sm p-4 mb-4 d-none">
+            <h6 class="fw-bold mb-3"><i class="fas fa-star me-1 text-warning"></i>Viết đánh giá của bạn</h6>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Số sao</label>
+              <div class="star-input" id="starInp">
+                <input type="radio" name="stars" id="s5" value="5"><label for="s5"><i class="fas fa-star"></i></label>
+                <input type="radio" name="stars" id="s4" value="4"><label for="s4"><i class="fas fa-star"></i></label>
+                <input type="radio" name="stars" id="s3" value="3" checked><label for="s3"><i
+                    class="fas fa-star"></i></label>
+                <input type="radio" name="stars" id="s2" value="2"><label for="s2"><i class="fas fa-star"></i></label>
+                <input type="radio" name="stars" id="s1" value="1"><label for="s1"><i class="fas fa-star"></i></label>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Nhận xét (tùy chọn)</label>
+              <textarea class="form-control" id="reviewText" rows="3"
+                placeholder="Chia sẻ cảm nhận về cuốn sách..."></textarea>
+            </div>
+            <button class="btn btn-warning fw-bold" onclick="submitReview()">
+              <i class="fas fa-paper-plane me-1"></i>Gửi đánh giá
+            </button>
+          </div>
+          <!-- Login prompt for reviews -->
+          <div id="reviewPrompt" class="alert alert-info d-none">
+            <i class="fas fa-info-circle me-2"></i>
+            <a href="login.html">Đăng nhập</a> để viết đánh giá về cuốn sách này.
+          </div>
+
+          <!-- Reviews list -->
+          <div id="reviewsList"></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 BookStore Microservices</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script>
+    const bid = new URLSearchParams(location.search).get('id');
+    let bookData = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      renderNavbar();
+      if (!bid) { showErr('Không tìm thấy sách'); return; }
+      await Promise.all([loadBook(), loadReviews()]);
+      if (auth.isCustomer()) document.getElementById('reviewForm').classList.remove('d-none');
+      else document.getElementById('reviewPrompt').classList.remove('d-none');
+    });
+
+    async function loadBook() {
+      try {
+        bookData = await api.getBook(bid);
+        populateBook(bookData);
+      } catch (e) {
+        showErr('Không thể tải thông tin sách');
+      }
+    }
+
+    function populateBook(b) {
+      document.title = b.title + ' — BookStore';
+      document.getElementById('breadTitle').textContent = b.title;
+      document.getElementById('title').textContent = b.title;
+      document.getElementById('author').textContent = b.author;
+      document.getElementById('price').textContent = fmtPrice(b.price);
+      document.getElementById('stock').textContent = b.stock;
+      document.getElementById('stockInfo').textContent = b.is_available ? `✓ Còn hàng (${b.stock})` : '✗ Hết hàng';
+      document.getElementById('desc').textContent = b.description || 'Chưa có mô tả.';
+
+      const cover = document.getElementById('coverWrap');
+      if (b.cover_image) {
+        cover.innerHTML = `<img src="${esc(b.cover_image)}" class="book-detail-img" alt="${esc(b.title)}">`;
+      } else {
+        cover.innerHTML = `<div class="book-detail-no-cover"><i class="fas fa-book"></i></div>`;
+      }
+
+      if (!b.is_available) {
+        const addBtn = document.getElementById('addCartBtn');
+        addBtn.disabled = true;
+        addBtn.innerHTML = '<i class="fas fa-ban me-2"></i>Hết hàng';
+        addBtn.style.background = '#aaa';
+      }
+      document.getElementById('loadingDiv').classList.add('d-none');
+      document.getElementById('bookDetail').classList.remove('d-none');
+    }
+
+    async function loadReviews() {
+      try {
+        const data = await api.getRatingsByBook(bid);
+        const avg = data.average_rating || 0;
+        const total = data.total_ratings || 0;
+        const ratings = data.ratings || [];
+
+        document.getElementById('starsWrap').innerHTML = renderStars(avg, total);
+        document.getElementById('avgRating').textContent = avg ? parseFloat(avg).toFixed(1) + '★' : '—';
+        document.getElementById('reviewCount').textContent = `${total} nhận xét`;
+
+        const list = document.getElementById('reviewsList');
+        if (!ratings.length) {
+          list.innerHTML = '<div class="empty-state"><i class="far fa-comment"></i><p>Chưa có đánh giá nào</p></div>';
+          return;
+        }
+        list.innerHTML = ratings.map(r => `
+        <div class="review-card">
+          <div class="d-flex justify-content-between mb-1">
+            <strong>${esc(r.customer_name || 'Khách hàng')}</strong>
+            <small class="text-muted">${fmtDate(r.created_at)}</small>
+          </div>
+          <div class="mb-1">${renderStars(r.rating)}</div>
+          ${r.review ? `<p class="mb-0 text-muted">${esc(r.review)}</p>` : ''}
+        </div>`).join('');
+      } catch (_) { }
+    }
+
+    async function submitReview() {
+      const stars = document.querySelector('input[name="stars"]:checked')?.value || 3;
+      const review = document.getElementById('reviewText').value.trim();
+      const user = auth.getUser();
+      try {
+        await api.addRating({ book_id: bid, customer_id: user.id, rating: Number(stars), review });
+        showToast('Đánh giá của bạn đã được ghi nhận!', 'success');
+        document.getElementById('reviewForm').classList.add('d-none');
+        await loadReviews();
+      } catch (e) {
+        showToast(errMsg(e) || 'Không thể gửi đánh giá', 'error');
+      }
+    }
+
+    function changeQty(delta) {
+      const inp = document.getElementById('qtyInp');
+      const v = Math.max(1, Number(inp.value) + delta);
+      if (bookData && v > bookData.stock) { showToast('Vượt quá số lượng tồn kho', 'warning'); return; }
+      inp.value = v;
+    }
+
+    async function addToCart() {
+      if (!auth.requireCustomer()) return;
+      const user = auth.getUser();
+      if (!user.cart_id) { showToast('Không tìm thấy giỏ hàng', 'error'); return; }
+      const qty = Number(document.getElementById('qtyInp').value);
+      try {
+        await api.addToCart(user.cart_id, { book_id: bid, book_title: bookData.title, unit_price: bookData.price, quantity: qty });
+        showToast(`Đã thêm ${qty} cuốn vào giỏ hàng`, 'success');
+        refreshCartBadge();
+      } catch (e) {
+        showToast(errMsg(e) || 'Không thể thêm vào giỏ hàng', 'error');
+      }
+    }
+
+    function showErr(msg) {
+      document.getElementById('loadingDiv').innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>${msg}</p><a href="index.html" class="btn btn-primary mt-3">Về trang chủ</a></div>`;
+    }
+
+    function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function fmtPrice(p) { return Number(p).toLocaleString('vi-VN') + '₫'; }
+    function fmtDate(d) { return new Date(d).toLocaleDateString('vi-VN', { year: 'numeric', month: '2-digit', day: '2-digit' }); }
+    function errMsg(e) { if (!e || !e.data) return ''; return Object.values(e.data).flat().join(' — '); }
+  </script>
+</body>
+
+</html>

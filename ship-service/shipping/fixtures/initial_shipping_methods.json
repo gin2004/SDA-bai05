@@ -1,0 +1,35 @@
+[
+  {
+    "model": "shipping.shippingmethod",
+    "pk": 1,
+    "fields": {
+      "name": "Standard Shipping",
+      "description": "Giao hàng tiêu chuẩn 5-7 ngày",
+      "cost": "20000.00",
+      "estimated_days": 7,
+      "is_active": true
+    }
+  },
+  {
+    "model": "shipping.shippingmethod",
+    "pk": 2,
+    "fields": {
+      "name": "Express Shipping",
+      "description": "Giao hàng nhanh 2-3 ngày",
+      "cost": "50000.00",
+      "estimated_days": 3,
+      "is_active": true
+    }
+  },
+  {
+    "model": "shipping.shippingmethod",
+    "pk": 3,
+    "fields": {
+      "name": "Same Day Delivery",
+      "description": "Giao hàng trong ngày (nội thành)",
+      "cost": "100000.00",
+      "estimated_days": 1,
+      "is_active": true
+    }
+  }
+]
